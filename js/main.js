@@ -176,7 +176,7 @@
     }).join("");
     studioTitle.textContent = p.title;
     studioDesc.textContent = p.desc;
-    var msg = "Halo Atharkee \uD83D\uDC4B Saya ingin konsultasi desain gratis dari studio desain.\n" +
+    var msg = "Halo Arke \uD83D\uDC4B Saya ingin konsultasi desain gratis dari studio desain.\n" +
               "Produk: " + p.label + "\nWarna utama: " + state.colorName +
               "\nNama tim/komunitas: " + (state.team || "TIM KAMU") +
               "\nBoleh dibantu info bahan, minimal order, dan estimasinya? Terima kasih \uD83D\uDE4F";
@@ -433,7 +433,7 @@
     var produk = document.getElementById("qProduk").value;
     var jumlah = document.getElementById("qJumlah").value.trim();
     var kebutuhan = document.getElementById("qKebutuhan").value.trim();
-    var lines = ["Halo Atharkee \uD83D\uDC4B Saya ingin minta penawaran dan konsultasi desain gratis."];
+    var lines = ["Halo Arke \uD83D\uDC4B Saya ingin minta penawaran dan konsultasi desain gratis."];
     if (nama) lines.push("Nama: " + nama);
     if (instansi) lines.push("Sekolah/kampus/komunitas: " + instansi);
     lines.push("Produk: " + produk);
