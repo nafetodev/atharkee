@@ -1,0 +1,403 @@
+/* Atharkee — semua interaksi: studio desain 3D, filter galeri, form WhatsApp. */
+(function(){
+  "use strict";
+  var WA = "https://wa.me/6283846903703";
+
+  /* Marquee */
+  var words = ["PDH","Jersey","Kaos","Sablon","Bordir","Merch Event","Baju Lapangan","ID Card"];
+  var track = document.getElementById("marqueeTrack");
+  var html = "";
+  for (var r = 0; r < 2; r++) {
+    for (var i = 0; i < words.length; i++) {
+      html += "<span>" + words[i] + " <em>✦</em></span>";
+    }
+  }
+  track.innerHTML = html;
+
+  /* Mobile menu */
+  var menuBtn = document.getElementById("menuBtn");
+  var nav = document.getElementById("mainNav");
+  menuBtn.addEventListener("click", function(){
+    var open = nav.classList.toggle("open");
+    menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    menuBtn.setAttribute("aria-label", open ? "Tutup menu" : "Buka menu");
+  });
+  nav.addEventListener("click", function(e){
+    if (e.target.tagName === "A") {
+      nav.classList.remove("open");
+      menuBtn.setAttribute("aria-expanded", "false");
+    }
+  });
+
+  /* Studio desain: ilustrasi SVG tiga produk (kemeja organisasi, kaos
+     lengan panjang, kaos sport) tampak depan-belakang. Satu sumber
+     state: produk + nama warna + nama tim. Warna pilihan diterapkan
+     lewat variabel --g* sehingga badan, lengan, kerah, plaket, saku,
+     manset, dan striping selalu satu keluarga warna yang harmonis —
+     tidak ada sisa warna lama. Teks/logo memakai --g-ink yang selalu
+     kontras terhadap warna pakaian. */
+  var PALETTES = {
+    "Hitam":  { hex:"#151515", g:"#23232b", light:"#454552", dark:"#121218",
+                darker:"#070708", ink:"#ffffff", patchText:"#121218",
+                accent:"#f1e7d3", accentInk:"#15151c", tint:"rgba(21,21,21,.13)" },
+    "Putih":  { hex:"#f5f2ec", g:"#f3efe6", light:"#ffffff", dark:"#ddd4c2",
+                darker:"#c4b89e", ink:"#1d3557", patchText:"#ffffff",
+                accent:"#e7dcc6", accentInk:"#1d3557", tint:"rgba(196,184,158,.28)" },
+    "Navy":   { hex:"#1d3557", g:"#1e3a5f", light:"#35608f", dark:"#152c49",
+                darker:"#0d1f36", ink:"#ffffff", patchText:"#152c49",
+                accent:"#f1e7d3", accentInk:"#152c49", tint:"rgba(30,58,95,.15)" },
+    "Marun":  { hex:"#6d1d2c", g:"#711f30", light:"#9a364c", dark:"#4e1220",
+                darker:"#360a16", ink:"#fff3e6", patchText:"#4e1220",
+                accent:"#f1e7d3", accentInk:"#4e1220", tint:"rgba(113,31,48,.14)" },
+    "Cokelat":{ hex:"#5b3a29", g:"#65402c", light:"#8a5f43", dark:"#452a1c",
+                darker:"#2f1c11", ink:"#fff6ec", patchText:"#452a1c",
+                accent:"#f1e7d3", accentInk:"#452a1c", tint:"rgba(101,64,44,.15)" },
+    "Oranye": { hex:"#ff5a4e", g:"#f25c4a", light:"#ff8a76", dark:"#cf3f30",
+                darker:"#a82c20", ink:"#ffffff", patchText:"#cf3f30",
+                accent:"#f6ecd9", accentInk:"#a82c20", tint:"rgba(242,92,74,.16)" }
+  };
+  var products = {
+    pdh:   { label:"Kemeja Organisasi", code:"Kemeja — 01",
+             title:"Kemeja organisasi (PDH)",
+             desc:"Bahan Union Drill yang tegas dan rapi untuk organisasi, BEM, himpunan, dan panitia — kerah, epaulet bahu, saku dada, bordir logo dan nama, identitas di punggung.",
+             specs:["Bahan Union Drill","Bordir logo & nama","Saku dada & name patch"],
+             colorName:"Navy" },
+    kaos:  { label:"Kaos Lengan Panjang", code:"Kaos — 02",
+             title:"Kaos lengan panjang",
+             desc:"Kaos katun combed 24s premium yang adem untuk kelas, komunitas, dan event — logo kecil di dada, nama tim di dada, emblem besar di punggung.",
+             specs:["Katun combed 24s premium","Sablon dada & punggung","Logo dada"],
+             colorName:"Cokelat" },
+    jersey:{ label:"Kaos Sport", code:"Sport — 03",
+             title:"Kaos sport (jersey)",
+             desc:"Jersey lengan pendek bahan dembos bertekstur timbul yang adem, printing sublim rapi — panel diagonal atletis, nama dan nomor di punggung, siap event maupun latihan.",
+             specs:["Bahan dembos tekstur timbul","Printing sublim","Nama & nomor punggung"],
+             colorName:"Hitam" }
+  };
+  var state = { product:"pdh", colorName:products.pdh.colorName, team:"" };
+  var stage = document.getElementById("stage");
+  var garmentSets = document.querySelectorAll("[data-set]");
+  var teamTexts = document.querySelectorAll("[data-team]");
+  var namePatch = document.getElementById("namePatch");
+  var stageLabel = document.getElementById("stageLabel");
+  var stageDot = document.getElementById("stageDot");
+  var stageCode = document.getElementById("stageCode");
+  var stageSpecs = document.getElementById("stageSpecs");
+  var studioTitle = document.getElementById("studioTitle");
+  var studioDesc = document.getElementById("studioDesc");
+  var studioCta = document.getElementById("studioCta");
+
+  function renderStudio(){
+    var p = products[state.product];
+    var pal = PALETTES[state.colorName];
+    stage.setAttribute("data-product", state.product);
+    stage.style.setProperty("--g", pal.g);
+    stage.style.setProperty("--g-darker", pal.darker);
+    stage.style.setProperty("--g-accent", pal.accent);
+    stage.style.setProperty("--g-accent-ink", pal.accentInk);
+    stage.style.setProperty("--g-ink", pal.ink);
+    stage.style.setProperty("--stage-tint", pal.tint);
+    garmentSets.forEach(function(set){
+      var active = set.getAttribute("data-set") === state.product;
+      set.classList.toggle("is-active", active);
+      if (active) { set.removeAttribute("aria-hidden"); }
+      else { set.setAttribute("aria-hidden", "true"); }
+    });
+    document.querySelectorAll(".chip[data-product]").forEach(function(b){
+      b.setAttribute("aria-pressed",
+        b.getAttribute("data-product") === state.product ? "true" : "false");
+    });
+    document.querySelectorAll(".swatch").forEach(function(b){
+      b.setAttribute("aria-pressed",
+        b.getAttribute("data-name") === state.colorName ? "true" : "false");
+    });
+    var team = (state.team || "TIM KAMU").toUpperCase();
+    namePatch.textContent = team;
+    teamTexts.forEach(function(t){
+      var base = parseFloat(t.getAttribute("data-base"));
+      var maxw = parseFloat(t.getAttribute("data-maxw")) || 148;
+      t.textContent = team;
+      t.setAttribute("font-size", base);
+      /* Ukur lebar huruf sebenarnya lalu kecilkan seperlunya,
+         supaya nama pendek maupun panjang selalu muat di badan
+         baju — tidak terpotong dan tidak keluar sisi. */
+      var w = 0;
+      try { w = t.getComputedTextLength(); } catch (e) { w = 0; }
+      if (w > maxw) {
+        t.setAttribute("font-size", Math.max(4, base * maxw / w).toFixed(1));
+      }
+    });
+    stageLabel.textContent = p.label + " · " + state.colorName;
+    stageDot.style.background = pal.hex;
+    stageCode.textContent = p.code;
+    stageSpecs.innerHTML = p.specs.map(function(x){
+      return "<span>" + x + "</span>";
+    }).join("");
+    studioTitle.textContent = p.title;
+    studioDesc.textContent = p.desc;
+    var msg = "Halo Atharkee \uD83D\uDC4B Saya ingin konsultasi desain gratis dari studio desain.\n" +
+              "Produk: " + p.label + "\nWarna utama: " + state.colorName +
+              "\nNama tim/komunitas: " + (state.team || "TIM KAMU") +
+              "\nBoleh dibantu info bahan, minimal order, dan estimasinya? Terima kasih \uD83D\uDE4F";
+    studioCta.href = WA + "?text=" + encodeURIComponent(msg);
+  }
+  document.querySelectorAll(".chip[data-product]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      state.product = btn.getAttribute("data-product");
+      /* Ganti produk kembali ke warna awal produk itu. */
+      state.colorName = products[state.product].colorName;
+      renderStudio();
+    });
+  });
+  document.querySelectorAll(".swatch").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      state.colorName = btn.getAttribute("data-name");
+      renderStudio();
+    });
+  });
+  document.getElementById("teamName").addEventListener("input", function(e){
+    state.team = e.target.value.trim();
+    renderStudio();
+  });
+  renderStudio();
+
+  /* Putar 3D: seret pakaian untuk rotateY mengelilingi sumbu vertikal,
+     sisi depan bertransisi mulus ke belakang. Putaran otomatis pelan
+     berjalan sampai pertama kali disentuh; prefers-reduced-motion
+     mematikannya. touch-action:pan-y di CSS menjaga scroll vertikal
+     halaman tetap jalan saat menyeret di HP. */
+  (function(){
+    var table = document.getElementById("turntable");
+    var inner = document.getElementById("turnInner");
+    var shadow = document.getElementById("turnShadow");
+    var btnFront = document.getElementById("btnFront");
+    var btnBack = document.getElementById("btnBack");
+    if (!table || !inner) return;
+    var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var rot = 0, vel = 0, target = null, dragging = false;
+    var auto = !reduced, lastX = 0, lastT = 0, raf = null, prevTs = 0;
+
+    function facing(){
+      var c = Math.cos(rot * Math.PI / 180);
+      return c >= 0 ? "front" : "back";
+    }
+    function apply(){
+      inner.style.transform = "rotateY(" + rot.toFixed(2) + "deg)";
+      var k = Math.abs(Math.cos(rot * Math.PI / 180));
+      shadow.style.transform = "scaleX(" + (0.45 + 0.55 * k).toFixed(3) + ")";
+      shadow.style.opacity = (0.55 + 0.45 * k).toFixed(3);
+      var f = facing();
+      btnFront.setAttribute("aria-pressed", f === "front" ? "true" : "false");
+      btnBack.setAttribute("aria-pressed", f === "back" ? "true" : "false");
+      var norm = ((rot % 360) + 360) % 360;
+      table.setAttribute("aria-valuenow", Math.round(norm));
+      table.setAttribute("aria-valuetext",
+        norm < 45 || norm > 315 ? "Tampak depan" :
+        norm > 135 && norm < 225 ? "Tampak belakang" : "Tampak samping miring");
+    }
+    function tick(ts){
+      raf = null;
+      var dt = Math.min(50, ts - (prevTs || ts)); prevTs = ts;
+      if (dragging) { apply(); return; }
+      if (target !== null) {
+        var diff = target - rot;
+        rot += diff * Math.min(1, dt / 140);
+        if (Math.abs(diff) < 0.4) { rot = target; target = null; }
+        apply();
+        if (target !== null) raf = requestAnimationFrame(tick);
+        return;
+      }
+      if (Math.abs(vel) > 0.005) {
+        rot += vel * dt;
+        vel *= Math.pow(0.94, dt / 16.7);
+        apply();
+        raf = requestAnimationFrame(tick);
+        return;
+      }
+      if (auto) {
+        rot += dt * 0.011; /* ~11 derajat/detik, pelan */
+        apply();
+        raf = requestAnimationFrame(tick);
+      }
+    }
+    function kick(){
+      if (!raf) { prevTs = 0; raf = requestAnimationFrame(tick); }
+    }
+    function goTo(face){
+      auto = false; vel = 0;
+      var base = face === "back" ? 180 : 0;
+      var turns = Math.round((rot - base) / 360);
+      target = base + turns * 360;
+      if (reduced) { rot = target; target = null; apply(); return; }
+      kick();
+    }
+    btnFront.addEventListener("click", function(){ goTo("front"); });
+    btnBack.addEventListener("click", function(){ goTo("back"); });
+
+    table.addEventListener("pointerdown", function(e){
+      dragging = true; auto = false; target = null; vel = 0;
+      lastX = e.clientX; lastT = performance.now();
+      try { table.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    table.addEventListener("pointermove", function(e){
+      if (!dragging) return;
+      var now = performance.now();
+      var dx = e.clientX - lastX;
+      var dt = Math.max(1, now - lastT);
+      rot += dx * 0.45;
+      vel = (dx * 0.45) / dt;
+      lastX = e.clientX; lastT = now;
+      apply();
+    });
+    function endDrag(){
+      if (!dragging) return;
+      dragging = false;
+      if (reduced) vel = 0;
+      kick();
+    }
+    table.addEventListener("pointerup", endDrag);
+    table.addEventListener("pointercancel", endDrag);
+    table.addEventListener("keydown", function(e){
+      if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+        e.preventDefault();
+        auto = false; target = null; vel = 0;
+        rot += e.key === "ArrowRight" ? 18 : -18;
+        apply();
+      }
+    });
+    /* Jeda putaran otomatis saat studio tidak terlihat. */
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function(entries){
+        entries.forEach(function(en){
+          if (en.isIntersecting) { if (auto) kick(); }
+          else if (raf && auto && !dragging && target === null) {
+            cancelAnimationFrame(raf); raf = null;
+          }
+        });
+      }, { threshold: 0.15 }).observe(table);
+    }
+    apply();
+    kick();
+  })();
+
+  /* Filter portofolio */
+  var filterBtns = document.querySelectorAll("#portofolio .filter-btn");
+  var works = document.querySelectorAll(".work");
+  filterBtns.forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var f = btn.getAttribute("data-filter");
+      filterBtns.forEach(function(b){
+        b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+      });
+      works.forEach(function(card){
+        var cats = card.getAttribute("data-cat").split(" ");
+        card.hidden = !(f === "semua" || cats.indexOf(f) !== -1);
+      });
+    });
+  });
+
+  /* Galeri + lightbox */
+  var galleryItems = Array.prototype.slice.call(document.querySelectorAll(".gallery-item"));
+  var galleryButtons = Array.prototype.slice.call(document.querySelectorAll(".gallery-open"));
+  var galleryFilterBtns = document.querySelectorAll(".gallery-filter");
+  var gallerySearch = document.getElementById("gallerySearch");
+  var galleryCount = document.getElementById("galleryCount");
+  var galleryEmpty = document.getElementById("galleryEmpty");
+  var activeGalleryFilter = "semua";
+  var visibleGalleryButtons = galleryButtons.slice();
+
+  function applyGallery(){
+    var query = gallerySearch.value.trim().toLowerCase();
+    visibleGalleryButtons = [];
+    galleryItems.forEach(function(item){
+      var cats = item.getAttribute("data-cat").split(" ");
+      var matchFilter = activeGalleryFilter === "semua" || cats.indexOf(activeGalleryFilter) !== -1;
+      var matchSearch = !query || item.getAttribute("data-search").indexOf(query) !== -1;
+      item.hidden = !(matchFilter && matchSearch);
+      if (!item.hidden) visibleGalleryButtons.push(item.querySelector(".gallery-open"));
+    });
+    galleryCount.textContent = !visibleGalleryButtons.length
+      ? "Tidak ada foto yang cocok"
+      : (activeGalleryFilter === "semua" && !query)
+        ? "Menampilkan semua foto"
+        : "Menampilkan foto hasil filter";
+    galleryEmpty.hidden = visibleGalleryButtons.length !== 0;
+  }
+  galleryFilterBtns.forEach(function(btn){
+    btn.addEventListener("click", function(){
+      activeGalleryFilter = btn.getAttribute("data-gallery-filter");
+      galleryFilterBtns.forEach(function(b){
+        b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+      });
+      applyGallery();
+    });
+  });
+  gallerySearch.addEventListener("input", applyGallery);
+  applyGallery();
+
+  var lightbox = document.getElementById("lightbox");
+  var lightboxImg = document.getElementById("lightboxImg");
+  var lightboxMeta = document.getElementById("lightboxMeta");
+  var lightboxTitle = document.getElementById("lightboxTitle");
+  var lightboxCaption = document.getElementById("lightboxCaption");
+  var lightboxClose = document.getElementById("lightboxClose");
+  var lightboxIndex = 0;
+  var lastGalleryFocus = null;
+
+  function showLightbox(index){
+    if (!visibleGalleryButtons.length) return;
+    lightboxIndex = (index + visibleGalleryButtons.length) % visibleGalleryButtons.length;
+    var btn = visibleGalleryButtons[lightboxIndex];
+    var img = btn.querySelector("img");
+    lightboxImg.src = btn.getAttribute("data-full");
+    lightboxImg.alt = btn.getAttribute("data-title") || img.alt || "Foto galeri Atharkee";
+    lightboxMeta.textContent = btn.getAttribute("data-date");
+    lightboxTitle.textContent = btn.getAttribute("data-title");
+    lightboxCaption.textContent = btn.getAttribute("data-caption");
+  }
+  function openLightbox(btn){
+    lastGalleryFocus = btn;
+    showLightbox(visibleGalleryButtons.indexOf(btn));
+    lightbox.hidden = false;
+    lightbox.classList.add("open");
+    document.body.classList.add("modal-open");
+    lightboxClose.focus();
+  }
+  function closeLightbox(){
+    lightbox.classList.remove("open");
+    lightbox.hidden = true;
+    document.body.classList.remove("modal-open");
+    lightboxImg.removeAttribute("src");
+    if (lastGalleryFocus) lastGalleryFocus.focus();
+  }
+  galleryButtons.forEach(function(btn){
+    btn.addEventListener("click", function(){ openLightbox(btn); });
+  });
+  lightboxClose.addEventListener("click", closeLightbox);
+  document.getElementById("lightboxPrev").addEventListener("click", function(){ showLightbox(lightboxIndex - 1); });
+  document.getElementById("lightboxNext").addEventListener("click", function(){ showLightbox(lightboxIndex + 1); });
+  lightbox.addEventListener("click", function(e){ if (e.target === lightbox) closeLightbox(); });
+  document.addEventListener("keydown", function(e){
+    if (lightbox.hidden) return;
+    if (e.key === "Escape") closeLightbox();
+    if (e.key === "ArrowLeft") showLightbox(lightboxIndex - 1);
+    if (e.key === "ArrowRight") showLightbox(lightboxIndex + 1);
+  });
+
+  /* Form penawaran -> WhatsApp */
+  document.getElementById("quoteForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var nama = document.getElementById("qNama").value.trim();
+    var instansi = document.getElementById("qInstansi").value.trim();
+    var produk = document.getElementById("qProduk").value;
+    var jumlah = document.getElementById("qJumlah").value.trim();
+    var kebutuhan = document.getElementById("qKebutuhan").value.trim();
+    var lines = ["Halo Atharkee \uD83D\uDC4B Saya ingin minta penawaran dan konsultasi desain gratis."];
+    if (nama) lines.push("Nama: " + nama);
+    if (instansi) lines.push("Sekolah/kampus/komunitas: " + instansi);
+    lines.push("Produk: " + produk);
+    if (jumlah) lines.push("Perkiraan jumlah: " + jumlah + " pcs");
+    if (kebutuhan) lines.push("Kebutuhan: " + kebutuhan);
+    lines.push("Terima kasih \uD83D\uDE4F");
+    window.open(WA + "?text=" + encodeURIComponent(lines.join("\n")), "_blank", "noopener");
+  });
+})();
