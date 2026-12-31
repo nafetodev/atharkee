@@ -14,20 +14,62 @@
   }
   track.innerHTML = html;
 
-  /* Mobile menu */
-  var menuBtn = document.getElementById("menuBtn");
-  var nav = document.getElementById("mainNav");
-  menuBtn.addEventListener("click", function(){
-    var open = nav.classList.toggle("open");
-    menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
-    menuBtn.setAttribute("aria-label", open ? "Tutup menu" : "Buka menu");
-  });
-  nav.addEventListener("click", function(e){
-    if (e.target.tagName === "A") {
-      nav.classList.remove("open");
-      menuBtn.setAttribute("aria-expanded", "false");
+  /* Navigasi adaptif: laptop (>=1024px) navbar horizontal penuh,
+     HP/tablet hamburger garis tiga membuka panel menu. Tandai menu
+     aktif mengikuti posisi scroll; header diberi bayangan saat scroll. */
+  var header = document.querySelector("header");
+  var navLinks = Array.prototype.slice.call(document.querySelectorAll("#mainNav ul a"));
+  function setActive(id){
+    navLinks.forEach(function(a){
+      var on = a.getAttribute("href") === "#" + id;
+      a.classList.toggle("active", on);
+      if (on) {
+        a.setAttribute("aria-current", "true");
+      } else {
+        a.removeAttribute("aria-current");
+      }
+    });
+  }
+  var menuToggle = document.getElementById("menuToggle");
+  var menuClose = document.getElementById("menuClose");
+  var mainNav = document.getElementById("mainNav");
+  function setMenu(open, returnFocus){
+    mainNav.classList.toggle("open", open);
+    menuToggle.setAttribute("aria-expanded", open ? "true" : "false");
+    menuToggle.setAttribute("aria-label", open ? "Tutup menu navigasi" : "Buka menu navigasi");
+    if (open) {
+      menuClose.focus();
+    } else if (returnFocus) {
+      menuToggle.focus();
     }
+  }
+  function menuIsOpen(){ return mainNav.classList.contains("open"); }
+  menuToggle.addEventListener("click", function(){ setMenu(!menuIsOpen(), false); });
+  menuClose.addEventListener("click", function(){ setMenu(false, true); });
+  navLinks.forEach(function(a){
+    a.addEventListener("click", function(){ if (menuIsOpen()) setMenu(false, false); });
   });
+  document.addEventListener("click", function(e){
+    if (menuIsOpen() && !header.contains(e.target)) setMenu(false, false);
+  });
+  document.addEventListener("keydown", function(e){
+    if (e.key === "Escape" && menuIsOpen()) setMenu(false, true);
+  });
+  window.addEventListener("resize", function(){
+    if (window.innerWidth >= 1024 && menuIsOpen()) setMenu(false, false);
+  });
+  if ("IntersectionObserver" in window) {
+    var spy = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){ if (en.isIntersecting) setActive(en.target.id); });
+    }, { rootMargin: "-38% 0px -55% 0px" });
+    navLinks.forEach(function(a){
+      var sec = document.getElementById(a.getAttribute("href").slice(1));
+      if (sec) spy.observe(sec);
+    });
+  }
+  window.addEventListener("scroll", function(){
+    header.classList.toggle("scrolled", window.scrollY > 8);
+  }, { passive: true });
 
   /* Studio desain: ilustrasi SVG tiga produk (kemeja organisasi, kaos
      lengan panjang, kaos sport) tampak depan-belakang. Satu sumber
