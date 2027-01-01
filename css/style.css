@@ -1,5 +1,5 @@
-/* Atharkee — semua tampilan website. Ubah warna/font/layout di sini. */
-/* ===== DESIGN SYSTEM (terkunci di DESIGN.md) =====
+
+  /* ===== DESIGN SYSTEM (terkunci di DESIGN.md) =====
      Satu keluarga font: Plus Jakarta Sans. Hierarki dari ukuran+bobot.
      Tidak ada watermark teks, elemen miring, margin negatif, atau label
      melayang menimpa foto — supaya tidak ada teks yang tabrakan. */
@@ -27,7 +27,7 @@
     font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
     font-size:1rem;line-height:1.65;
     padding-bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
-    overflow-x:hidden;
+    overflow-x:clip;
     -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
   }
   img{max-width:100%;display:block}
@@ -408,7 +408,7 @@
     transition:transform .18s ease,box-shadow .18s ease;
   }
   .service:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
-  .service-media{width:100%;aspect-ratio:4/5;object-fit:contain;object-position:center;background:var(--mist)}
+  .service-media{width:100%;height:auto;aspect-ratio:4/5;object-fit:contain;object-position:center;background:var(--mist)}
   .service>*:not(.service-media){margin-inline:26px}
   .service-icon{
     width:52px;height:52px;border-radius:15px;background:var(--ink);color:#fff;
@@ -958,4 +958,217 @@
     .panel{padding:26px 22px}
     .stage-top,.stage-bar,.stage-specs{padding-right:0}
     .wa-float{border-radius:50%}
+  }
+
+  /* ===== Revisi morph modern (2027-01-01) =====
+     Navbar sticky yang benar-benar menempel (body overflow-x:clip,
+     bukan hidden yang mematikan sticky), garis dekoratif dihapus
+     diganti ruang + latar lembut + bayangan halus, galeri bertahap
+     anti-putih, jurnal sejajar, transisi morph transform/opacity. */
+  :root{
+    --radius:20px;
+    --shadow:0 18px 44px rgba(22,35,63,.12);
+    --shadow-sm:0 10px 30px rgba(22,35,63,.08);
+    --ease:cubic-bezier(.22,.61,.21,1);
+  }
+  section{scroll-margin-top:96px}
+
+  /* --- Navbar sticky + morph saat scroll --- */
+  header{
+    position:sticky;top:0;z-index:80;
+    background:rgba(255,255,255,.97);
+    border-bottom:0;
+    box-shadow:0 1px 0 rgba(22,35,63,.06);
+    transition:box-shadow .3s var(--ease),background .3s var(--ease);
+  }
+  header.scrolled{
+    background:rgba(255,255,255,.98);
+    box-shadow:0 14px 36px rgba(22,35,63,.14);
+  }
+  .brand img{border:0;border-radius:14px;transition:transform .35s var(--ease)}
+  header.scrolled .brand img{transform:scale(.92)}
+  nav.main a{
+    border-radius:999px;padding:10px 15px;
+    transition:background .25s var(--ease),color .25s var(--ease),transform .25s var(--ease);
+  }
+  nav.main a:hover{background:var(--accent-soft);color:var(--accent-dark);box-shadow:none;transform:translateY(-1px)}
+  nav.main a.active{background:var(--ink);color:#fff;box-shadow:0 8px 20px rgba(22,35,63,.25)}
+  .btn{
+    border-radius:999px;
+    transition:background .25s var(--ease),color .25s var(--ease),border-color .25s var(--ease),
+      transform .25s var(--ease),box-shadow .25s var(--ease);
+  }
+  .btn:hover{transform:translateY(-2px)}
+  .btn:active{transform:translateY(0) scale(.98)}
+  .btn-wa,.header-cta{box-shadow:0 12px 26px rgba(14,124,66,.28)}
+  .btn-wa:hover{box-shadow:0 16px 32px rgba(14,124,66,.34)}
+
+  /* --- Garis mengganggu dihapus --- */
+  .section-head{border-top:0;padding-top:0}
+  .dark .section-head{border-top:0}
+  .kicker{
+    display:inline-flex;align-items:center;gap:8px;justify-self:start;
+    background:var(--accent-soft);color:var(--accent-dark);
+    border-radius:999px;padding:7px 15px;letter-spacing:.12em;
+  }
+  .kicker::after{display:none}
+  .dark .kicker,.collab .kicker{background:rgba(240,82,74,.16);color:#ffb3ad}
+  .eyebrow i{width:9px;height:9px;border-radius:50%}
+  .hero-proof{border-top:0;padding-top:0}
+  .hero-proof span{background:#fff;border-radius:999px;padding:9px 16px;box-shadow:var(--shadow-sm)}
+  .why-grid{gap:22px}
+  .why-card,.why-card:first-child,.why-card:last-child{
+    background:var(--mist);border:0;border-radius:var(--radius);
+    padding:32px;box-shadow:none;
+    transition:transform .3s var(--ease),box-shadow .3s var(--ease),background .3s var(--ease);
+  }
+  .why-card:hover{transform:translateY(-4px);background:#fff;box-shadow:var(--shadow)}
+  .steps{gap:22px}
+  .step{
+    background:var(--mist);border:0;border-radius:var(--radius);
+    padding:30px;box-shadow:none;
+    transition:transform .3s var(--ease),box-shadow .3s var(--ease),background .3s var(--ease);
+  }
+  .step:hover{transform:translateY(-4px);background:#fff;box-shadow:var(--shadow)}
+  .step .n{
+    width:48px;height:48px;border-radius:50%;justify-content:center;
+    background:var(--ink);color:#fff;font-size:1.15rem;margin-bottom:18px;
+    transition:background .3s var(--ease),transform .3s var(--ease);
+  }
+  .step:hover .n{background:var(--accent-dark);transform:scale(1.08) rotate(-4deg)}
+  .stage-art::before{display:none}
+  .collab-list div{border:0;background:rgba(255,255,255,.07);border-radius:16px}
+  .note{border:0;background:rgba(255,255,255,.07)}
+  details{border:0;background:var(--mist);border-radius:16px}
+  .footer-bottom{border-top:0;padding-top:8px}
+  .gallery-empty{border:0;background:var(--mist)}
+
+  /* --- Kartu morph --- */
+  .service,.work,.contact-card,.link-row,.article{
+    border:0;border-radius:var(--radius);box-shadow:var(--shadow-sm);
+    transition:transform .32s var(--ease),box-shadow .32s var(--ease),border-radius .32s var(--ease);
+  }
+  .service:hover,.contact-card:hover,.link-row:hover,.article:hover{
+    transform:translateY(-5px);box-shadow:var(--shadow);border-radius:26px;
+  }
+  .work:hover{transform:translateY(-5px);box-shadow:0 22px 48px rgba(0,0,0,.35);border-radius:26px}
+  .service-media,.work-visual img,.hero-shot img{transition:transform .5s var(--ease),opacity .35s ease}
+  .service:hover .service-media,.work:hover .work-visual img{transform:scale(1.035)}
+  .hero-shot{border:0;border-radius:var(--radius);box-shadow:var(--shadow)}
+  .stage,.panel,form.quote,.collab{border-radius:26px;box-shadow:var(--shadow)}
+  .chip,.swatch,.filter-btn,.gallery-filter,.turn-btn{
+    transition:background .25s var(--ease),color .25s var(--ease),border-color .25s var(--ease),
+      transform .25s var(--ease),box-shadow .25s var(--ease),border-radius .25s var(--ease);
+  }
+  .chip:hover,.swatch:hover,.filter-btn:hover,.gallery-filter:hover{transform:translateY(-2px)}
+  .filter-btn,.gallery-filter{border-radius:999px}
+  .gallery-filter{border-color:var(--line);background:var(--mist)}
+  .gallery-filter:hover{border-color:var(--ink);background:#fff}
+  .gallery-filter[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff;box-shadow:0 10px 22px rgba(22,35,63,.24)}
+  .filter-btn[aria-pressed="true"]{box-shadow:0 10px 22px rgba(199,51,44,.32)}
+
+  /* --- Galeri anti-lag & anti-putih --- */
+  .gallery-open{
+    border:0;border-radius:18px;box-shadow:var(--shadow-sm);
+    background:linear-gradient(165deg,#e9eef6,#dbe3ef);
+    transition:transform .3s var(--ease),box-shadow .3s var(--ease),border-radius .3s var(--ease);
+  }
+  .gallery-open:hover{transform:translateY(-4px);box-shadow:var(--shadow);border-radius:24px}
+  .gallery-open img{
+    aspect-ratio:4/5;object-fit:cover;object-position:center top;
+    background:linear-gradient(165deg,#e9eef6,#d5deec);
+    transition:opacity .4s ease,transform .5s var(--ease);
+  }
+  .gallery-open:hover img{transform:scale(1.04)}
+  .gallery-meta{background:#fff}
+  img.img-pending{opacity:.25}
+  .gallery-more{display:flex;justify-content:center;margin-top:34px}
+  .gallery-more[hidden]{display:none}
+
+  /* --- Jurnal rapi sejajar --- */
+  .journal-grid{align-items:stretch}
+  .article{padding:0 0 26px;overflow:hidden;gap:12px;height:100%}
+  .article-visual{margin:0;overflow:hidden;background:linear-gradient(165deg,#e9eef6,#d5deec)}
+  .article-visual img{
+    width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;object-position:center top;
+    transition:transform .5s var(--ease),opacity .35s ease;
+  }
+  .article:hover .article-visual img{transform:scale(1.05)}
+  .article>*:not(.article-visual){margin-inline:26px}
+  .article .tag{
+    margin-top:22px;border:0;background:var(--accent-soft);color:var(--accent-dark);
+    border-radius:999px;padding:6px 14px;
+  }
+  .article h3{
+    display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
+    font-size:1.16rem;line-height:1.42;
+  }
+  .article p{
+    display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;
+    flex:none;
+  }
+  .article span:last-child{margin-top:auto;padding-top:8px}
+  .article span a{
+    font-weight:700;color:var(--accent-dark);text-decoration:none;
+    display:inline-flex;align-items:center;gap:6px;min-height:44px;
+    transition:gap .25s var(--ease),color .25s var(--ease);
+  }
+  .article span a:hover{gap:11px;color:var(--ink)}
+
+  /* --- Studio morph --- */
+  .turn-set.is-active{animation:set-in .45s var(--ease)}
+  @keyframes set-in{from{opacity:0}to{opacity:1}}
+  .stage.morphing .stage-art{animation:stage-pop .45s var(--ease)}
+  @keyframes stage-pop{0%{transform:scale(.985)}55%{transform:scale(1.006)}100%{transform:scale(1)}}
+  .stage-caption b{display:inline-block}
+  .stage.morphing .stage-caption b{animation:label-pop .4s var(--ease)}
+  @keyframes label-pop{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+
+  /* --- Scroll reveal morph (scroll-driven, tanpa JS) --- */
+  @supports (animation-timeline:view()){
+    .section-head,.why-card,.service,.work,.step,.article,.contact-card,.link-row,.collab{
+      animation:reveal-rise .7s var(--ease) backwards;
+      animation-timeline:view();
+      animation-range:entry 0% entry 42%;
+    }
+    @keyframes reveal-rise{
+      from{transform:translateY(22px) scale(.99)}
+      to{transform:none}
+    }
+  }
+  /* View Transition filter/lightbox: singkat, hanya morph halaman */
+  ::view-transition-old(root),::view-transition-new(root){animation-duration:.28s}
+
+  .wa-float{border-radius:999px;transition:transform .3s var(--ease),box-shadow .3s var(--ease),background .25s ease}
+  .wa-float:hover{transform:translateY(-3px) scale(1.03);box-shadow:0 20px 42px rgba(14,124,66,.42)}
+
+  @media (max-width:1023px){
+    section{scroll-margin-top:88px}
+    nav.main{border:0;border-radius:22px;box-shadow:0 28px 64px rgba(22,35,63,.24)}
+    nav.main a{border-radius:14px}
+    .why-grid{gap:18px}
+  }
+  @media (max-width:900px){
+    .why-card,.why-card:first-child{border:0;padding:28px}
+  }
+  @media (max-width:760px){
+    .journal-grid{grid-template-columns:1fr}
+  }
+  @media (max-width:620px){
+    .article,.contact-card{padding:0 0 24px}
+    .contact-card{padding:24px 22px}
+    .article>*:not(.article-visual){margin-inline:22px}
+    .why-card,.step{padding:26px 24px}
+    .wa-float{border-radius:50%}
+    .hero-proof span{padding:8px 14px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .section-head,.why-card,.service,.work,.step,.article,.contact-card,.link-row,.collab,
+    .turn-set.is-active,.stage.morphing .stage-art,.stage.morphing .stage-caption b{animation:none}
+    .btn:hover,.service:hover,.work:hover,.article:hover,.contact-card:hover,.link-row:hover,
+    .why-card:hover,.step:hover,.gallery-open:hover,.wa-float:hover,
+    .chip:hover,.swatch:hover,.filter-btn:hover,.gallery-filter:hover{transform:none}
+    .service:hover .service-media,.work:hover .work-visual img,
+    .article:hover .article-visual img,.gallery-open:hover img{transform:none}
+    ::view-transition-old(root),::view-transition-new(root){animation:none}
   }
