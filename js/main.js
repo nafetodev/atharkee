@@ -529,6 +529,38 @@
     }, { threshold: 0.12 }).observe(heroSec);
   }
 
+  /* Ikon melayang menghindar dari teks kartu galeri: selama kotak
+     ikon bersinggungan dengan judul/tanggal kartu mana pun, ikon
+     menyusut hilang (kelas wa-dodge); begitu teks lewat, ikon
+     kembali. Cek dibatasi satu kali per frame saat scroll/resize/
+     klik (filter & tombol foto berikutnya mengubah susunan kartu). */
+  if (waFloat) {
+    var galleryTexts = document.querySelectorAll(".gallery-meta strong, .gallery-meta small");
+    var dodgeQueued = false;
+    function checkWaDodge(){
+      dodgeQueued = false;
+      if (waFloat.classList.contains("wa-hidden")) {
+        waFloat.classList.remove("wa-dodge");
+        return;
+      }
+      var f = waFloat.getBoundingClientRect();
+      var pad = 6, hit = false;
+      for (var i = 0; i < galleryTexts.length; i++) {
+        var r = galleryTexts[i].getBoundingClientRect();
+        if (!r.width || r.bottom < f.top - pad || r.top > f.bottom + pad) continue;
+        if (r.left < f.right + pad && r.right > f.left - pad) { hit = true; break; }
+      }
+      waFloat.classList.toggle("wa-dodge", hit);
+    }
+    function queueWaDodge(){
+      if (!dodgeQueued) { dodgeQueued = true; requestAnimationFrame(checkWaDodge); }
+    }
+    window.addEventListener("scroll", queueWaDodge, { passive: true });
+    window.addEventListener("resize", queueWaDodge);
+    document.addEventListener("click", queueWaDodge, true);
+    queueWaDodge();
+  }
+
   /* Form penawaran -> WhatsApp */
   document.getElementById("quoteForm").addEventListener("submit", function(e){
     e.preventDefault();
