@@ -1430,3 +1430,27 @@
     details,.panel,form.quote,.gallery-meta,.gallery-filter,.chip,.swatch,
     .text-input,select,textarea,.work,.collab,footer,.hero-shot,.wa-float{transition:none}
   }
+
+  /* ===== Audit final Peninjau: ikon WA vs judul kartu galeri =====
+     1) Ruang aman bawah galeri dipulihkan (sebelumnya tertimpa
+        padding .section): baris terakhir + tombol foto berikutnya
+        selalu bisa scroll melewati ikon melayang.
+     2) Ikon sedikit lebih kecil (48px) dan, lewat JS, menyusut
+        hilang sesaat hanya ketika posisinya menimpa judul/tanggal
+        kartu galeri; akses WhatsApp tetap ada di navbar dan ikon
+        muncul lagi begitu teks lewat. */
+  .gallery-section{padding-bottom:140px}
+  .wa-float{
+    width:48px;height:48px;min-height:48px;right:16px;
+    bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  }
+  .wa-float svg{width:24px;height:24px}
+  .wa-float.wa-dodge{
+    opacity:0;visibility:hidden;pointer-events:none;
+    transform:translateY(10px) scale(.85);
+  }
+  @media (max-width:620px){
+    .gallery-section{padding-bottom:116px}
+    .wa-float{right:12px;
+      bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  }
