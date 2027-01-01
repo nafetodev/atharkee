@@ -1868,3 +1868,84 @@
   html[data-theme="dark"] .hero-tag small{color:#c3cbdd}
   html[data-theme="dark"] .lightbox{background:#0f1930;color:#ffffff}
   html[data-theme="dark"] .lightbox-panel p{color:#d7deec}
+
+  /* ===== Label section ala label kain (2027-01-01) =====
+     Chip pill pastel bertitik dinilai terlalu AI. Diganti label
+     teks polos khas konveksi: huruf tegas ukuran wajar (bukan
+     kapital kecil berjarak), tanpa latar pill, ditandai kotak
+     kecil koral seperti potongan label/swatch kain. Tanpa garis
+     dekoratif, rata kiri, sama di semua section. Elemen sejenis
+     (tag jurnal, nomor kartu, bukti hero) disapu ke sistem yang
+     sama supaya tidak ada pill pastel generik tersisa. */
+  .kicker,.eyebrow{
+    display:inline-flex;align-items:center;gap:10px;justify-self:start;
+    height:auto;padding:0;border:0;border-radius:0;background:transparent;
+    color:var(--text);
+    font-size:.95rem;font-weight:800;letter-spacing:0;
+    text-transform:none;line-height:1.35;margin:0;
+  }
+  .kicker::before,.eyebrow i{
+    content:"";width:10px;height:10px;border-radius:2px;
+    background:var(--accent);flex:none;
+  }
+  .kicker::after{content:none;display:none}
+  .kicker + h2{margin-top:12px}
+  /* Section berlatar navy: label putih, kotak koral lebih terang */
+  .dark .kicker,.collab .kicker{background:transparent;color:#ffffff}
+  .dark .kicker::before,.collab .kicker::before{background:#ff8f88}
+  html[data-theme="dark"] .kicker,
+  html[data-theme="dark"] .eyebrow{background:transparent;color:#eef1f8}
+  html[data-theme="dark"] .dark .kicker,
+  html[data-theme="dark"] .collab .kicker{background:transparent;color:#ffffff}
+
+  /* Tag jurnal: teks koral tegas + kotak kecil, bukan pill pastel */
+  .article .tag{
+    display:inline-flex;align-items:center;gap:8px;align-self:flex-start;
+    height:auto;padding:0;background:transparent;border:0;border-radius:0;
+    color:var(--accent-text);
+    font-size:.85rem;font-weight:800;letter-spacing:0;
+    text-transform:none;line-height:1.4;
+  }
+  .article .tag::before{
+    content:"";width:8px;height:8px;border-radius:2px;
+    background:var(--accent);flex:none;
+  }
+  html[data-theme="dark"] .article .tag{background:transparent;color:#ff9d97}
+
+  /* Nomor kartu Kenapa Atharkee: angka besar polos, bukan lingkaran pastel */
+  .why-num{
+    display:block;width:auto;height:auto;border-radius:0;background:transparent;
+    color:var(--accent-text);
+    font-size:1.75rem;font-weight:800;letter-spacing:-.02em;line-height:1.1;
+  }
+  html[data-theme="dark"] .why-num{background:transparent;color:#ff9d97}
+
+  /* Bukti hero: baris teks polos berikon centang, bukan deretan pill */
+  .hero-proof{gap:12px 28px}
+  .hero-proof span{background:transparent;border-radius:0;padding:0;box-shadow:none}
+  html[data-theme="dark"] .hero-proof span{background:transparent;color:#c3cbdd}
+
+  /* Nomor langkah Cara Order: angka polos yang sama, tanpa lingkaran */
+  .step .n{
+    display:block;width:auto;height:auto;border-radius:0;background:transparent;
+    color:var(--accent-text);
+    font-size:1.75rem;font-weight:800;letter-spacing:-.02em;line-height:1.1;
+    margin-bottom:14px;transition:none;
+  }
+  .step:hover .n{background:transparent;color:var(--accent-text);transform:none}
+  html[data-theme="dark"] .step .n{background:transparent;color:#ff9d97}
+  html[data-theme="dark"] .step:hover .n{background:transparent;color:#ff9d97}
+
+  /* Sisa pastel fungsional & pill label studio dibuat kotak wajar */
+  .swatch[aria-pressed="true"]{background:var(--track)}
+  .stage-caption,.stage-specs span{border-radius:8px}
+  .text-input:focus,select:focus,textarea:focus,
+  .panel .text-input:focus{outline:3px solid rgba(240,82,74,.38);outline-offset:0}
+
+  @media (max-width:620px){
+    .kicker,.eyebrow{
+      font-size:.9rem;letter-spacing:0;padding:0;
+      white-space:normal;max-width:100%;
+    }
+    .why-num,.step .n{font-size:1.55rem}
+  }
