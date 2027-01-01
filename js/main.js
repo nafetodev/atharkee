@@ -1,4 +1,4 @@
-/* Atharkee — semua interaksi: studio desain 3D, filter galeri, form WhatsApp. */
+
 (function(){
   "use strict";
   var WA = "https://wa.me/6283846903703";
@@ -182,18 +182,25 @@
               "\nBoleh dibantu info bahan, minimal order, dan estimasinya? Terima kasih \uD83D\uDE4F";
     studioCta.href = WA + "?text=" + encodeURIComponent(msg);
   }
+  function morphStage(){
+    stage.classList.remove("morphing");
+    void stage.offsetWidth;
+    stage.classList.add("morphing");
+  }
   document.querySelectorAll(".chip[data-product]").forEach(function(btn){
     btn.addEventListener("click", function(){
       state.product = btn.getAttribute("data-product");
       /* Ganti produk kembali ke warna awal produk itu. */
       state.colorName = products[state.product].colorName;
       renderStudio();
+      morphStage();
     });
   });
   document.querySelectorAll(".swatch").forEach(function(btn){
     btn.addEventListener("click", function(){
       state.colorName = btn.getAttribute("data-name");
       renderStudio();
+      morphStage();
     });
   });
   document.getElementById("teamName").addEventListener("input", function(e){
@@ -330,39 +337,60 @@
       filterBtns.forEach(function(b){
         b.setAttribute("aria-pressed", b === btn ? "true" : "false");
       });
-      works.forEach(function(card){
-        var cats = card.getAttribute("data-cat").split(" ");
-        card.hidden = !(f === "semua" || cats.indexOf(f) !== -1);
-      });
+      var applyWork = function(){
+        works.forEach(function(card){
+          var cats = card.getAttribute("data-cat").split(" ");
+          card.hidden = !(f === "semua" || cats.indexOf(f) !== -1);
+        });
+      };
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches && document.startViewTransition) {
+        document.startViewTransition(applyWork);
+      } else { applyWork(); }
     });
   });
 
-  /* Galeri + lightbox */
+  /* Galeri + lightbox: render bertahap 20 foto dulu supaya scroll
+     ringan dan tidak putih, tombol "Tampilkan foto berikutnya"
+     membuka sisanya; filter/pencarian tetap mengakses semua foto.
+     Filter memakai View Transition (morph) bila didukung. */
   var galleryItems = Array.prototype.slice.call(document.querySelectorAll(".gallery-item"));
   var galleryButtons = Array.prototype.slice.call(document.querySelectorAll(".gallery-open"));
   var galleryFilterBtns = document.querySelectorAll(".gallery-filter");
   var gallerySearch = document.getElementById("gallerySearch");
   var galleryCount = document.getElementById("galleryCount");
   var galleryEmpty = document.getElementById("galleryEmpty");
+  var galleryMore = document.getElementById("galleryMore");
   var activeGalleryFilter = "semua";
   var visibleGalleryButtons = galleryButtons.slice();
+  var GALLERY_PAGE = 20;
+  var galleryLimit = GALLERY_PAGE;
+  var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function withMorph(fn){
+    if (!reducedMotion && document.startViewTransition) {
+      document.startViewTransition(fn);
+    } else { fn(); }
+  }
 
   function applyGallery(){
     var query = gallerySearch.value.trim().toLowerCase();
-    visibleGalleryButtons = [];
+    var matching = [];
     galleryItems.forEach(function(item){
       var cats = item.getAttribute("data-cat").split(" ");
       var matchFilter = activeGalleryFilter === "semua" || cats.indexOf(activeGalleryFilter) !== -1;
       var matchSearch = !query || item.getAttribute("data-search").indexOf(query) !== -1;
-      item.hidden = !(matchFilter && matchSearch);
-      if (!item.hidden) visibleGalleryButtons.push(item.querySelector(".gallery-open"));
+      if (matchFilter && matchSearch) matching.push(item);
     });
-    galleryCount.textContent = !visibleGalleryButtons.length
+    visibleGalleryButtons = [];
+    galleryItems.forEach(function(item){ item.hidden = true; });
+    matching.slice(0, galleryLimit).forEach(function(item){
+      item.hidden = false;
+      visibleGalleryButtons.push(item.querySelector(".gallery-open"));
+    });
+    galleryCount.textContent = !matching.length
       ? "Tidak ada foto yang cocok"
-      : (activeGalleryFilter === "semua" && !query)
-        ? "Menampilkan semua foto"
-        : "Menampilkan foto hasil filter";
-    galleryEmpty.hidden = visibleGalleryButtons.length !== 0;
+      : "Menampilkan " + visibleGalleryButtons.length + " dari " + matching.length + " foto";
+    galleryEmpty.hidden = matching.length !== 0;
+    galleryMore.hidden = matching.length <= galleryLimit;
   }
   galleryFilterBtns.forEach(function(btn){
     btn.addEventListener("click", function(){
@@ -370,11 +398,27 @@
       galleryFilterBtns.forEach(function(b){
         b.setAttribute("aria-pressed", b === btn ? "true" : "false");
       });
-      applyGallery();
+      galleryLimit = GALLERY_PAGE;
+      withMorph(applyGallery);
     });
   });
-  gallerySearch.addEventListener("input", applyGallery);
+  gallerySearch.addEventListener("input", function(){
+    galleryLimit = GALLERY_PAGE;
+    applyGallery();
+  });
+  galleryMore.addEventListener("click", function(){
+    galleryLimit += GALLERY_PAGE;
+    applyGallery();
+  });
   applyGallery();
+
+  /* Foto memudar masuk di atas placeholder lembut, bukan putih kosong. */
+  document.querySelectorAll(".gallery-open img,.work-visual img,.service-media,.article-visual img").forEach(function(img){
+    if (img.complete && img.naturalWidth) return;
+    img.classList.add("img-pending");
+    img.addEventListener("load", function(){ img.classList.remove("img-pending"); }, { once: true });
+    img.addEventListener("error", function(){ img.classList.remove("img-pending"); }, { once: true });
+  });
 
   var lightbox = document.getElementById("lightbox");
   var lightboxImg = document.getElementById("lightboxImg");
@@ -399,15 +443,19 @@
   function openLightbox(btn){
     lastGalleryFocus = btn;
     showLightbox(visibleGalleryButtons.indexOf(btn));
-    lightbox.hidden = false;
-    lightbox.classList.add("open");
-    document.body.classList.add("modal-open");
+    withMorph(function(){
+      lightbox.hidden = false;
+      lightbox.classList.add("open");
+      document.body.classList.add("modal-open");
+    });
     lightboxClose.focus();
   }
   function closeLightbox(){
-    lightbox.classList.remove("open");
-    lightbox.hidden = true;
-    document.body.classList.remove("modal-open");
+    withMorph(function(){
+      lightbox.classList.remove("open");
+      lightbox.hidden = true;
+      document.body.classList.remove("modal-open");
+    });
     lightboxImg.removeAttribute("src");
     if (lastGalleryFocus) lastGalleryFocus.focus();
   }
