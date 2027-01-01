@@ -1,4 +1,16 @@
 
+/* Tema awal sebelum halaman digambar: pilihan tersimpan pengguna,
+   kalau belum ada ikuti prefers-color-scheme perangkat. */
+(function(){
+  var t = null;
+  try { t = localStorage.getItem("atharkee-theme"); } catch (e) {}
+  if (t !== "dark" && t !== "light") {
+    t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  }
+  document.documentElement.setAttribute("data-theme", t);
+})();
+
+
 (function(){
   "use strict";
   var WA = "https://wa.me/6283846903703";
@@ -56,7 +68,7 @@
     if (e.key === "Escape" && menuIsOpen()) setMenu(false, true);
   });
   window.addEventListener("resize", function(){
-    if (window.innerWidth >= 1024 && menuIsOpen()) setMenu(false, false);
+    if (window.innerWidth >= 901 && menuIsOpen()) setMenu(false, false);
   });
   if ("IntersectionObserver" in window) {
     var spy = new IntersectionObserver(function(entries){
@@ -407,8 +419,20 @@
     applyGallery();
   });
   galleryMore.addEventListener("click", function(){
+    /* Pertahankan posisi scroll persis: kartu baru muncul di tempat
+       tombol tadi berada, tampilan tidak melompat mengikuti tombol
+       yang terdorong ke bawah (scroll anchoring juga dimatikan
+       lewat CSS overflow-anchor di area galeri). */
+    var keepY = window.scrollY;
+    var shownBefore = visibleGalleryButtons.length;
     galleryLimit += GALLERY_PAGE;
     applyGallery();
+    visibleGalleryButtons.slice(shownBefore).forEach(function(btn){
+      var item = btn.closest(".gallery-item");
+      if (item) item.classList.add("just-shown");
+    });
+    window.scrollTo(0, keepY);
+    requestAnimationFrame(function(){ window.scrollTo(0, keepY); });
   });
   applyGallery();
 
@@ -472,6 +496,38 @@
     if (e.key === "ArrowLeft") showLightbox(lightboxIndex - 1);
     if (e.key === "ArrowRight") showLightbox(lightboxIndex + 1);
   });
+
+  /* Tema gelap/terang: toggle di navbar, pilihan tersimpan,
+     awal mengikuti prefers-color-scheme (ditetapkan skrip di head). */
+  var themeToggle = document.getElementById("themeToggle");
+  var themeMeta = document.querySelector('meta[name="theme-color"]');
+  function syncThemeButton(){
+    var dark = document.documentElement.getAttribute("data-theme") === "dark";
+    themeToggle.setAttribute("aria-pressed", dark ? "true" : "false");
+    themeToggle.setAttribute("aria-label", dark ? "Aktifkan tema terang" : "Aktifkan tema gelap");
+    if (themeMeta) themeMeta.setAttribute("content", dark ? "#0c1424" : "#16233f");
+  }
+  themeToggle.addEventListener("click", function(){
+    var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    try { localStorage.setItem("atharkee-theme", next); } catch (e) {}
+    syncThemeButton();
+  });
+  syncThemeButton();
+
+  /* Tombol WhatsApp melayang (ikon kecil) sembunyi selama hero
+     terlihat — di hero sudah ada CTA utama, tidak dobel menimpa
+     foto/teks. Muncul halus sesudah hero lewat. */
+  var waFloat = document.querySelector(".wa-float");
+  var heroSec = document.getElementById("beranda");
+  if (waFloat && heroSec && "IntersectionObserver" in window) {
+    waFloat.classList.add("wa-hidden");
+    new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        waFloat.classList.toggle("wa-hidden", en.isIntersecting);
+      });
+    }, { threshold: 0.12 }).observe(heroSec);
+  }
 
   /* Form penawaran -> WhatsApp */
   document.getElementById("quoteForm").addEventListener("submit", function(e){
