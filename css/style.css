@@ -1454,3 +1454,273 @@
     .wa-float{right:12px;
       bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   }
+
+  /* ===== Desain baru: tanpa garis, rata sempurna (2027-01-01) =====
+     Keluhan Tuan Dito: menu aktif bergaris bawah melengkung tidak
+     rata dan kicker ber-dash "— KENAPA ATHARKEE", masih ada
+     garis-garis. Bahasa desain diganti total:
+     - TIDAK ADA garis dekoratif di mana pun: tanpa dash kicker,
+       tanpa underline menu, tanpa border kartu/kontrol, tanpa
+       garis pemisah section/footer, tanpa aksen garis kartu.
+       Pemisah hanya ruang, latar bertingkat, dan bayangan lembut.
+     - Menu aktif = pill terisi penuh di dalam track navbar;
+       semua menu tinggi, baseline, dan titik tengahnya persis sama.
+     - Kicker = chip lembut bertitik warna, tinggi tetap, teks
+       terpusat vertikal, rata kiri konsisten di semua section.
+     - Kepala section satu kolom rata kiri dengan ritme yang sama;
+       kartu-kartu sebaris sama tinggi, judul dibatasi dua baris
+       supaya tanggal/tautan di bawahnya sejajar.
+     - Padding kanan asimetris warisan tombol melayang di HP
+       dihapus: kiri-kanan simetris lagi. */
+  :root{
+    --chip:#fdeceb;--track:#edf0f6;--track-hover:#e2e8f2;
+    --radius:20px;
+    --shadow:0 20px 48px rgba(22,35,63,.12);
+    --shadow-sm:0 8px 28px rgba(22,35,63,.08);
+  }
+  html[data-theme="dark"]{
+    --chip:rgba(240,82,74,.18);--track:#182642;--track-hover:#1f3157;
+    --shadow:0 20px 48px rgba(0,0,0,.40);
+    --shadow-sm:0 8px 28px rgba(0,0,0,.32);
+  }
+  .wrap{width:min(1240px,calc(100% - 48px));margin-inline:auto}
+
+  /* --- Header & navbar: track pill, aktif terisi penuh --- */
+  header{background:var(--header-bg);border:0;box-shadow:none}
+  header.scrolled{background:var(--header-bg);box-shadow:0 16px 40px rgba(10,18,36,.14)}
+  .header-in{min-height:76px;gap:16px;align-items:center}
+  .brand img{border:0;border-radius:12px}
+  header.scrolled .brand img{transform:none}
+  nav.main ul{
+    display:flex;align-items:center;gap:2px;
+    background:var(--track);border:0;border-radius:999px;padding:4px;
+  }
+  nav.main li{display:flex;align-items:center}
+  nav.main a{
+    display:inline-flex;align-items:center;justify-content:center;
+    height:40px;min-height:40px;padding:0 16px;border-radius:999px;
+    font-size:.93rem;font-weight:600;line-height:1;color:var(--text);
+    box-shadow:none;transform:none;text-decoration:none;
+  }
+  nav.main a:hover{background:var(--surface);color:var(--accent-text);box-shadow:none;transform:none}
+  nav.main a.active{background:var(--btn-ink-bg);color:var(--btn-ink-fg);box-shadow:none}
+  nav.main a.active:hover{background:var(--btn-ink-bg);color:var(--btn-ink-fg)}
+  .theme-toggle{border:0;background:var(--track)}
+  .theme-toggle:hover{background:var(--track-hover);color:var(--accent-text);transform:none}
+  .btn{border:0;border-radius:999px}
+  .btn-ghost{background:var(--track);color:var(--text)}
+  .btn-ghost:hover{background:var(--track-hover);color:var(--text)}
+  .btn-dark{background:var(--btn-ink-bg);color:var(--btn-ink-fg)}
+  .header-cta{
+    height:44px;min-height:44px;padding:0 20px;
+    background:var(--track);color:var(--text);box-shadow:none;
+  }
+  .header-cta:hover{background:var(--track-hover);color:var(--text)}
+  .header-cta svg{color:var(--wa)}
+
+  /* --- Kicker & eyebrow: chip bertitik, tanpa dash --- */
+  .kicker,.eyebrow{
+    display:inline-flex;align-items:center;gap:9px;justify-self:start;
+    height:32px;padding:0 15px 0 13px;border:0;border-radius:999px;
+    background:var(--chip);color:var(--accent-text);
+    font-size:.74rem;font-weight:700;letter-spacing:.13em;
+    text-transform:uppercase;line-height:1;margin:0;
+  }
+  .kicker::before{
+    content:"";width:7px;height:7px;border-radius:50%;
+    background:var(--accent);flex:none;
+  }
+  .kicker::after{content:none;display:none}
+  .dark .kicker,.collab .kicker{background:rgba(240,82,74,.18);color:#ffb3ad}
+  .eyebrow{background:var(--surface);color:var(--text-2)}
+  .eyebrow i{width:7px;height:7px;border-radius:50%;background:var(--accent);flex:none}
+
+  /* --- Kepala section: satu kolom, rata kiri, ritme sama --- */
+  .section{padding:84px 0}
+  .section-head,.dark .section-head,.faq-grid .section-head{
+    display:block;border:0;padding:0;margin-bottom:44px;max-width:46rem;
+  }
+  .section-head h2{margin:18px 0 14px}
+  .section-head p{margin:0;max-width:42rem;padding:0;justify-self:start}
+  .faq-grid .section-head{margin-bottom:0}
+  .faq-grid .section-head p{margin-top:0}
+
+  /* --- Hero: panel lembut membulat, tanpa garis --- */
+  .hero{background:var(--bg);padding:26px 0 6px}
+  html[data-theme="dark"] .hero{background:var(--bg)}
+  .hero-grid{
+    background:var(--surface-2);border-radius:32px;
+    padding:56px;gap:56px;align-items:center;
+  }
+  html[data-theme="dark"] .hero-grid{background:#0f1930}
+  .hero-shot{border:0;border-radius:20px;box-shadow:var(--shadow-sm)}
+  .hero-shot img{background:var(--surface)}
+  .hero-tag{border-radius:20px;box-shadow:none}
+  .hero-proof{border:0;padding:0;gap:10px;margin-top:32px}
+  .hero-proof span{
+    background:var(--surface);border-radius:999px;padding:9px 16px;
+    box-shadow:none;align-items:center;line-height:1.4;
+  }
+  .marquee{
+    width:min(1240px,calc(100% - 48px));margin:26px auto 0;
+    border-radius:999px;padding:13px 0;
+  }
+
+  /* --- Kartu & permukaan: tanpa border, bayangan + latar --- */
+  .why-grid,.steps,.service-grid,.work-grid,.journal-grid,
+  .contact-grid,.link-list{align-items:stretch}
+  .why-card,.step,.service,.work,.article,.contact-card,.link-row,
+  details,.note,.collab-list div,.gallery-open,.gallery-empty{
+    border:0;border-radius:var(--radius);
+  }
+  .why-card,.step{background:var(--surface-2);box-shadow:none;padding:30px;height:100%}
+  .why-card:hover,.step:hover{background:var(--surface);box-shadow:var(--shadow-sm)}
+  .why-num{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:40px;height:40px;border-radius:50%;
+    background:var(--chip);color:var(--accent-text);
+    font-size:.92rem;letter-spacing:0;line-height:1;
+  }
+  .step .n{width:44px;height:44px;font-size:1.05rem}
+  .service,.article,.contact-card,.link-row{
+    background:var(--surface);box-shadow:var(--shadow-sm);height:100%;
+  }
+  .service:hover,.article:hover,.contact-card:hover,.link-row:hover,
+  .work:hover,.gallery-open:hover{
+    border-radius:var(--radius);transform:translateY(-4px);box-shadow:var(--shadow);
+  }
+  .service-icon{border-radius:14px}
+  .article .tag{
+    display:inline-flex;align-items:center;height:28px;padding:0 13px;
+    background:var(--chip);color:var(--accent-text);border:0;
+    border-radius:999px;line-height:1;
+  }
+  .article-visual{background:var(--surface-2)}
+  .gallery-open{background:var(--surface);box-shadow:var(--shadow-sm)}
+  .gallery-open img{background:var(--surface-2)}
+  .gallery-meta{background:var(--surface)}
+  .gallery-meta strong{
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+    overflow:hidden;min-height:2.9em;
+  }
+  .work{box-shadow:none}
+  .work h3{
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  }
+  .note,.collab-list div{background:rgba(255,255,255,.07)}
+  details{background:var(--surface-2);padding:4px 24px}
+  .collab{border-radius:28px}
+  .link-icon{border-radius:14px}
+  .footer-bottom{border:0;padding-top:6px}
+
+  /* --- Kontrol: latar lembut, terpilih terisi penuh --- */
+  .filter-btn,.gallery-filter,.turn-btn{
+    border:0;border-radius:999px;height:44px;min-height:44px;
+    padding:0 20px;display:inline-flex;align-items:center;justify-content:center;
+    line-height:1;font-weight:700;
+  }
+  .filter-btn{background:rgba(255,255,255,.09);color:#eef1f8}
+  .filter-btn:hover{background:rgba(255,255,255,.16)}
+  .filter-btn[aria-pressed="true"]{background:var(--accent-dark);color:#fff;box-shadow:none}
+  .gallery-filter{background:var(--surface-2);color:var(--text)}
+  .gallery-filter:hover{background:var(--track-hover);color:var(--text)}
+  .gallery-filter[aria-pressed="true"]{background:var(--btn-ink-bg);color:var(--btn-ink-fg);box-shadow:none}
+  .turn-btn{background:#edf0f6;color:var(--ink)}
+  .turn-btn:hover{background:#e2e8f2}
+  .turn-btn[aria-pressed="true"]{background:var(--ink);color:#fff}
+  .stage,.panel,form.quote{border:0;border-radius:26px;box-shadow:var(--shadow)}
+  .stage-art{box-shadow:none}
+  .stage-caption{background:#edf0f6;border:0;border-radius:999px}
+  .stage-dot{border:0;box-shadow:none}
+  .name-patch{box-shadow:none;border-radius:10px}
+  .stage-specs span{background:#edf0f6;border:0;border-radius:999px;padding:6px 14px}
+  .chip,.swatch{background:var(--surface-2);border:0;border-radius:16px;box-shadow:none}
+  .chip:hover,.swatch:hover{transform:translateY(-2px);box-shadow:var(--shadow-sm)}
+  .chip-art{background:var(--surface);box-shadow:none;border-radius:12px}
+  .chip[aria-pressed="true"]{
+    background:var(--btn-ink-bg);color:var(--btn-ink-fg);box-shadow:var(--shadow-sm);
+  }
+  .chip[aria-pressed="true"] .chip-art{box-shadow:none}
+  .swatch .dot{border:0}
+  .swatch[aria-pressed="true"]{background:var(--chip);box-shadow:none}
+  .studio-detail{background:var(--surface-2);border:0;border-radius:16px}
+  .text-input,select,textarea{
+    background:var(--surface-2);border:0;border-radius:14px;color:var(--text);
+  }
+  .panel .text-input{border-radius:14px}
+  .text-input:focus,select:focus,textarea:focus{
+    outline:3px solid var(--chip);outline-offset:0;
+  }
+  .lightbox-btn{border:0;background:rgba(255,255,255,.12);border-radius:999px}
+  .lightbox-btn.primary{background:var(--accent-dark)}
+  .lightbox-close{border:0;background:rgba(255,255,255,.14)}
+  .wa-float{border:0}
+
+  /* --- Laptop sempit: track tetap satu baris, tetap rata --- */
+  @media (min-width:901px) and (max-width:1279px){
+    .wrap{width:calc(100% - 40px)}
+    .marquee{width:calc(100% - 40px)}
+    .header-in{gap:10px;min-height:72px}
+    nav.main a{height:38px;min-height:38px;padding:0 10px;font-size:.84rem}
+    .header-cta{height:42px;min-height:42px;padding:0 16px;font-size:.88rem}
+    .hero-grid{padding:44px;gap:44px}
+  }
+  @media (min-width:901px) and (max-width:1023px){
+    nav.main a{padding:0 8px;font-size:.8rem}
+    .header-cta{padding:0 13px}
+  }
+
+  /* --- HP/tablet: panel menu tanpa border, baris sama tinggi --- */
+  @media (max-width:900px){
+    .header-in{min-height:70px;gap:9px}
+    .menu-toggle{border:0;background:var(--track);border-radius:50%}
+    .menu-toggle:hover{background:var(--track-hover)}
+    .menu-toggle[aria-expanded="true"]{background:var(--track-hover)}
+    nav.main{
+      background:var(--surface);border:0;border-radius:24px;padding:12px;
+      box-shadow:0 28px 64px rgba(10,18,36,.24);
+    }
+    .menu-close{border:0;background:var(--track)}
+    .menu-close:hover{background:var(--track-hover);color:var(--text)}
+    nav.main ul{background:transparent;padding:0;border-radius:0;flex-direction:column;align-items:stretch;gap:4px}
+    nav.main li{display:block}
+    nav.main a{
+      display:flex;justify-content:space-between;align-items:center;
+      width:100%;height:54px;min-height:54px;padding:0 18px;
+      border-radius:16px;font-size:1rem;font-weight:700;line-height:1;
+    }
+    nav.main a:hover{background:var(--surface-2);color:var(--accent-text)}
+    nav.main a.active{background:var(--btn-ink-bg);color:var(--btn-ink-fg)}
+    .hero{padding-top:16px}
+    .hero-grid{padding:40px 32px;border-radius:28px;gap:40px}
+    .section{padding:64px 0}
+  }
+  @media (max-width:620px){
+    .wrap{width:calc(100% - 32px)}
+    .marquee{width:calc(100% - 32px);margin-top:20px}
+    .hero-grid{padding:34px 24px;border-radius:24px;gap:36px}
+    .section{padding:56px 0}
+    .section-head{margin-bottom:36px}
+    /* Simetris kiri-kanan: hapus padding kanan asimetris lama */
+    .section-head,.lead,.quote-copy,.hero-proof,footer p,.footer-bottom{padding-right:0}
+    .why-card,.step{padding:26px 24px}
+    .article{padding:0 0 24px}
+    .contact-card{padding:26px 24px}
+    .service>*:not(.service-media){margin-inline:24px}
+    .work-body{padding:22px}
+    .note{padding:20px}
+    details{padding:4px 22px}
+    .collab{padding:32px 24px}
+    .panel{padding:26px 22px}
+    .stage-top,.stage-bar,.stage-specs{padding-right:0}
+    .header-cta{height:42px;min-height:42px;padding:0 13px}
+    .eyebrow,.kicker{
+      font-size:.66rem;letter-spacing:.08em;padding:0 13px 0 11px;
+      white-space:nowrap;max-width:100%;
+    }
+  }
+  @media (prefers-reduced-motion:reduce){
+    .why-card:hover,.step:hover,.service:hover,.article:hover,
+    .contact-card:hover,.link-row:hover,.work:hover,.gallery-open:hover,
+    .chip:hover,.swatch:hover{transform:none}
+  }
