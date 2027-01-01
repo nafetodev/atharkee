@@ -1724,3 +1724,147 @@
     .contact-card:hover,.link-row:hover,.work:hover,.gallery-open:hover,
     .chip:hover,.swatch:hover{transform:none}
   }
+
+  /* ===== Sapu kontras tema gelap (2027-01-01) =====
+     Verifikasi live menemukan kartu Kenapa Atharkee 01 & 03 latarnya
+     putih dengan judul nyaris putih di tema gelap. Lapisan terakhir
+     ini mengunci pasangan latar/teks tema gelap secara eksplisit di
+     seluruh halaman — semua kartu (ganjil/genap, termasuk hover),
+     judul, teks pendukung, kontrol terpilih, dan tautan hover —
+     supaya tidak ada lagi teks terang di atas latar terang atau
+     teks gelap di atas latar gelap. Tema terang tidak diubah,
+     desain tanpa garis tetap: pemisah hanya latar dan bayangan. */
+  html[data-theme="dark"] .why-card,
+  html[data-theme="dark"] .why-card:nth-child(n),
+  html[data-theme="dark"] .step{
+    background:#182642;color:#eef1f8;
+  }
+  html[data-theme="dark"] .why-card:hover,
+  html[data-theme="dark"] .why-card:nth-child(n):hover,
+  html[data-theme="dark"] .step:hover{
+    background:#1f3157;color:#eef1f8;
+  }
+  html[data-theme="dark"] .why-card h3,
+  html[data-theme="dark"] .step h3,
+  html[data-theme="dark"] .service h3,
+  html[data-theme="dark"] .article h3,
+  html[data-theme="dark"] .contact-card h3,
+  html[data-theme="dark"] .link-row b,
+  html[data-theme="dark"] .section-head h2,
+  html[data-theme="dark"] .gallery-meta strong,
+  html[data-theme="dark"] summary,
+  html[data-theme="dark"] .panel h3,
+  html[data-theme="dark"] form.quote h3,
+  html[data-theme="dark"] .field-label,
+  html[data-theme="dark"] .gallery-search label,
+  html[data-theme="dark"] form.quote label{
+    color:#eef1f8;
+  }
+  html[data-theme="dark"] .why-card p,
+  html[data-theme="dark"] .step p,
+  html[data-theme="dark"] .service p,
+  html[data-theme="dark"] .article p,
+  html[data-theme="dark"] .contact-card p,
+  html[data-theme="dark"] .link-row small,
+  html[data-theme="dark"] .section-head p,
+  html[data-theme="dark"] details p,
+  html[data-theme="dark"] .panel>p,
+  html[data-theme="dark"] form.quote>p,
+  html[data-theme="dark"] .form-note,
+  html[data-theme="dark"] .gallery-meta small,
+  html[data-theme="dark"] .gallery-empty,
+  html[data-theme="dark"] .links-head p,
+  html[data-theme="dark"] .article span{
+    color:#b9c4da;
+  }
+  html[data-theme="dark"] .service,
+  html[data-theme="dark"] .article,
+  html[data-theme="dark"] .contact-card,
+  html[data-theme="dark"] .link-row,
+  html[data-theme="dark"] .gallery-open,
+  html[data-theme="dark"] .gallery-meta,
+  html[data-theme="dark"] .panel,
+  html[data-theme="dark"] form.quote{
+    background:#131e33;color:#eef1f8;
+  }
+  html[data-theme="dark"] details{background:#182642;color:#eef1f8}
+  html[data-theme="dark"] .service.featured{background:#1a2a4a;color:#ffffff}
+  html[data-theme="dark"] .service.featured h3{color:#ffffff}
+  html[data-theme="dark"] .service.featured p{color:#c3cbdd}
+  html[data-theme="dark"] .dark .section-head h2,
+  html[data-theme="dark"] .collab h2,
+  html[data-theme="dark"] .collab-list b,
+  html[data-theme="dark"] .work h3,
+  html[data-theme="dark"] .note b{color:#ffffff}
+  html[data-theme="dark"] .dark .section-head p,
+  html[data-theme="dark"] .collab p,
+  html[data-theme="dark"] .collab-list small,
+  html[data-theme="dark"] .work p,
+  html[data-theme="dark"] .note,
+  html[data-theme="dark"] .quote-copy p{color:#c3cbdd}
+
+  /* Kontrol terpilih: latar terisi terang di tema gelap, teks
+     pendukungnya harus gelap; chip koral teksnya harus terang. */
+  .chip[aria-pressed="true"] small{color:var(--muted-dark)}
+  html[data-theme="dark"] .chip[aria-pressed="true"]{background:#eef1f8;color:#16233f}
+  html[data-theme="dark"] .chip[aria-pressed="true"] small{color:#55617a}
+  html[data-theme="dark"] .swatch[aria-pressed="true"] small{color:#ffb3ad}
+  html[data-theme="dark"] .gallery-filter[aria-pressed="true"],
+  html[data-theme="dark"] nav.main a.active{background:#eef1f8;color:#16233f}
+  @media (max-width:900px){
+    html[data-theme="dark"] nav.main a.active::after{color:#c7332c}
+  }
+  html[data-theme="dark"] .text-input,
+  html[data-theme="dark"] select,
+  html[data-theme="dark"] textarea{background:#182642;color:#eef1f8}
+  html[data-theme="dark"] .text-input::placeholder,
+  html[data-theme="dark"] textarea::placeholder{color:#aeb9cf}
+  html[data-theme="dark"] .studio-detail{background:#182642;color:#c3cbdd}
+  html[data-theme="dark"] .studio-detail b{color:#eef1f8}
+  html[data-theme="dark"] .field-label .step-n,
+  html[data-theme="dark"] .step .n{background:#eef1f8;color:#16233f}
+  html[data-theme="dark"] .step:hover .n{background:#c7332c;color:#ffffff}
+
+  /* Hover & ikon yang sebelumnya memakai warna tema terang */
+  html[data-theme="dark"] .service a{color:#eef1f8}
+  html[data-theme="dark"] .service a:hover,
+  html[data-theme="dark"] .article span a:hover{color:#ffb3ad}
+  html[data-theme="dark"] .btn-light{background:#ffffff;color:#16233f}
+  html[data-theme="dark"] .btn-light:hover{background:#fdeceb;color:#c7332c}
+  html[data-theme="dark"] .btn-dark:hover{background:#c7332c;color:#ffffff}
+  html[data-theme="dark"] .hero-proof span{background:#131e33;color:#c3cbdd}
+  html[data-theme="dark"] .hero-proof svg{color:#ff9d97}
+  html[data-theme="dark"] .header-cta svg{color:#35c26e}
+  html[data-theme="dark"] .eyebrow{background:#131e33;color:#b9c4da}
+
+  /* Panggung studio tetap terang di kedua tema: teksnya tetap navy */
+  html[data-theme="dark"] .stage{color:#16233f}
+  html[data-theme="dark"] .turn-btn{background:#edf0f6;color:#16233f}
+  html[data-theme="dark"] .turn-btn:hover{background:#e2e8f2;color:#16233f}
+  html[data-theme="dark"] .turn-btn[aria-pressed="true"]{background:#16233f;color:#ffffff}
+  html[data-theme="dark"] .stage-caption,
+  html[data-theme="dark"] .stage-specs span{background:#edf0f6;color:#3d4a63}
+  html[data-theme="dark"] .stage-caption b{color:#16233f}
+  html[data-theme="dark"] .turn-hint{color:#55617a}
+
+  html[data-theme="dark"] .kicker,
+  html[data-theme="dark"] .article .tag,
+  html[data-theme="dark"] .why-num{
+    background:rgba(240,82,74,.18);color:#ffb3ad;
+  }
+  html[data-theme="dark"] .service .meta,
+  html[data-theme="dark"] .work-cat,
+  html[data-theme="dark"] .gallery-count,
+  html[data-theme="dark"] .contact-card .go,
+  html[data-theme="dark"] .link-arrow,
+  html[data-theme="dark"] summary::after{color:#ff9d97}
+
+  /* Footer, ribbon, marquee, lightbox: teks terang di navy pekat */
+  html[data-theme="dark"] footer p,
+  html[data-theme="dark"] .footer-bottom{color:#c3cbdd}
+  html[data-theme="dark"] .ribbon,
+  html[data-theme="dark"] .marquee{background:#16233f;color:#eef1f8}
+  html[data-theme="dark"] .hero-tag{background:#16233f;color:#ffffff}
+  html[data-theme="dark"] .hero-tag small{color:#c3cbdd}
+  html[data-theme="dark"] .lightbox{background:#0f1930;color:#ffffff}
+  html[data-theme="dark"] .lightbox-panel p{color:#d7deec}
